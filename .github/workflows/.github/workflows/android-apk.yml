@@ -1,0 +1,56 @@
+
+name: VERTEX Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download game source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare VERTEX Android project
+        run: |
+          mkdir www
+          cp index.html game.js styles.css www/
+          cp manifest.webmanifest sw.js www/ || true
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7
+          echo '{
+            "appId": "com.vertex.tactical.sniper",
+            "appName": "VERTEX",
+            "webDir": "www"
+          }' > capacitor.config.json
+          npx cap add android
+          npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload VERTEX APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VERTEX-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
