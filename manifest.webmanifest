@@ -1,0 +1,10 @@
+{
+  "name": "VERTEX Tactical Sniper",
+  "short_name": "VERTEX",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090d0d",
+  "theme_color": "#090d0d",
+  "orientation": "landscape",
+  "icons": []
+}
